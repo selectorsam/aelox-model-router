@@ -1,0 +1,12 @@
+# Runtime data
+data/
+*.db
+*.log
+__pycache__/
+*.pyc
+venv/
+.venv/
+.env
+*.egg-info/
+dist/
+build/

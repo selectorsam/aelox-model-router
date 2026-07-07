@@ -1,0 +1,248 @@
+{
+  "models": {
+    "deepseek-flash": {
+      "provider": "deepseek",
+      "model": "deepseek-v4-flash",
+      "cost_per_1k": 0.00015,
+      "description": "$0.15/M \u2014 default workhorse"
+    },
+    "deepseek-pro": {
+      "provider": "deepseek",
+      "model": "deepseek-v4-pro",
+      "cost_per_1k": 0.002,
+      "description": "$2/M \u2014 stronger reasoning when needed"
+    },
+    "glm-5.2": {
+      "provider": "openrouter",
+      "model": "z-ai/glm-5.2",
+      "cost_per_1k": 9.3e-07,
+      "description": "$0.00/M \u2014 1M context, flagship reasoning, effectively free"
+    },
+    "glm-5-turbo": {
+      "provider": "openrouter",
+      "model": "z-ai/glm-5-turbo",
+      "cost_per_1k": 1.2e-06,
+      "description": "$0.00/M \u2014 fast inference, 256K context, agent-optimized"
+    },
+    "glm-5.1": {
+      "provider": "openrouter",
+      "model": "z-ai/glm-5.1",
+      "cost_per_1k": 9.7e-07,
+      "description": "$0.00/M \u2014 coding specialist, 200K context"
+    },
+    "glm-4.7-flash": {
+      "provider": "openrouter",
+      "model": "z-ai/glm-4.7-flash",
+      "cost_per_1k": 6e-08,
+      "description": "$0.00/M \u2014 30B turbo, fast + efficient"
+    },
+    "glm-4.5-air": {
+      "provider": "openrouter",
+      "model": "z-ai/glm-4.5-air",
+      "cost_per_1k": 1.3e-07,
+      "description": "$0.00/M \u2014 lightweight agent model"
+    },
+    "glm-5v-turbo": {
+      "provider": "openrouter",
+      "model": "z-ai/glm-5v-turbo",
+      "cost_per_1k": 1.2e-06,
+      "description": "$0.00/M \u2014 multimodal vision, 200K context"
+    },
+    "glm-4.6v": {
+      "provider": "openrouter",
+      "model": "z-ai/glm-4.6v",
+      "cost_per_1k": 3e-07,
+      "description": "$0.00/M \u2014 vision model, 131K context"
+    },
+    "nvidia-nemotron-ultra": {
+      "provider": "openrouter",
+      "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+      "cost_per_1k": 0.0,
+      "description": "Free \u2014 550B Nvidia reasoning model"
+    },
+    "nvidia-nemotron-nano": {
+      "provider": "openrouter",
+      "model": "nvidia/nemotron-3-nano-omni-30b-a3b-reasoning:free",
+      "cost_per_1k": 0.0,
+      "description": "Free \u2014 30B Nvidia reasoning model"
+    },
+    "qwen3-coder": {
+      "provider": "openrouter",
+      "model": "qwen/qwen3-coder:free",
+      "cost_per_1k": 0.0,
+      "description": "Free \u2014 235B Qwen coder"
+    },
+    "cohere-north-mini": {
+      "provider": "openrouter",
+      "model": "cohere/north-mini-code:free",
+      "cost_per_1k": 0.0,
+      "description": "Free \u2014 Cohere mini coder"
+    },
+    "kimi-k2.7": {
+      "provider": "openrouter",
+      "model": "moonshotai/kimi-k2.7-code",
+      "cost_per_1k": 0.00015,
+      "description": "$0.15/M \u2014 Kimi K2.7 code specialist"
+    },
+    "qwen3.7-plus": {
+      "provider": "openrouter",
+      "model": "qwen/qwen3.7-plus",
+      "cost_per_1k": 0.0003,
+      "description": "$0.30/M \u2014 Qwen 3.7 Plus"
+    },
+    "nemotron-super": {
+      "provider": "openrouter",
+      "model": "nvidia/nemotron-3-super-120b-a12b:free",
+      "cost_per_1k": 0.0,
+      "description": "Free \u2014 120B MoE (12B active), 1M context"
+    },
+    "tencent-hy3": {
+      "provider": "openrouter",
+      "model": "tencent/hy3:free",
+      "cost_per_1k": 0.0,
+      "description": "Free \u2014 Tencent HY3, 262K context"
+    },
+    "poolside-laguna-xs": {
+      "provider": "openrouter",
+      "model": "poolside/laguna-xs-2.1:free",
+      "cost_per_1k": 0.0,
+      "description": "Free \u2014 Poolside Laguna XS 2.1, 262K context"
+    }
+  },
+  "routes": {
+    "code": {
+      "chain": [
+        "deepseek-flash",
+        "deepseek-pro",
+        "glm-5.1",
+        "nemotron-super"
+      ],
+      "fusion": "race",
+      "cost_bonus": 0.3,
+      "reason": "DeepSeek Flash via OpenRouter. Free models fallback."
+    },
+    "critical": {
+      "chain": [
+        "deepseek-pro",
+        "deepseek-flash",
+        "nemotron-super",
+        "glm-5.2"
+      ],
+      "fusion": "critical",
+      "cost_bonus": 0.2,
+      "reason": "DeepSeek Flash via OpenRouter. Free models fallback."
+    },
+    "creative": {
+      "chain": [
+        "deepseek-flash",
+        "deepseek-pro",
+        "glm-5.2",
+        "glm-5-turbo"
+      ],
+      "fusion": "race",
+      "cost_bonus": 0.4,
+      "reason": "DeepSeek Flash via OpenRouter. Free models fallback."
+    },
+    "research": {
+      "chain": [
+        "deepseek-flash",
+        "deepseek-pro",
+        "nemotron-super",
+        "glm-5.2",
+        "glm-5-turbo"
+      ],
+      "fusion": "race",
+      "cost_bonus": 0.3,
+      "reason": "DeepSeek Flash research primary. OpenRouter fallbacks."
+    },
+    "quick": {
+      "chain": [
+        "deepseek-flash"
+      ],
+      "fusion": "fallback",
+      "cost_bonus": 0.5,
+      "reason": "DeepSeek Flash \u2014 fast and always works."
+    },
+    "system": {
+      "chain": [
+        "deepseek-flash"
+      ],
+      "fusion": "fallback",
+      "cost_bonus": 0.5,
+      "reason": "DeepSeek Flash for commands."
+    },
+    "general": {
+      "chain": [
+        "deepseek-flash",
+        "deepseek-pro",
+        "nemotron-super",
+        "glm-5.2",
+        "glm-5-turbo"
+      ],
+      "fusion": "race",
+      "cost_bonus": 0.4,
+      "reason": "DeepSeek Flash via OpenRouter. Free models fallback."
+    },
+    "vision": {
+      "chain": [
+        "deepseek-flash"
+      ],
+      "fusion": "fallback",
+      "cost_bonus": 0.5,
+      "reason": "DeepSeek Flash until OpenRouter key fixed (GLM vision blocked)."
+    },
+    "free-test": {
+      "chain": [
+        "tencent/hy3:free",
+        "poolside/laguna-xs-2.1:free",
+        "cohere/north-mini-code:free",
+        "nvidia/nemotron-3.5-content-safety:free",
+        "nvidia/nemotron-3-ultra-550b-a55b:free"
+      ],
+      "fusion": "race",
+      "reason": "Auto-discovered free models (5 active). Bandit tests & promotes."
+    },
+    "cheap-test": {
+      "chain": [
+        "tencent/hy3",
+        "poolside/laguna-xs-2.1",
+        "anthropic/claude-sonnet-5"
+      ],
+      "fusion": "race",
+      "reason": "Auto-discovered cheap models under $0.50/M"
+    }
+  },
+  "server": {
+    "host": "127.0.0.1",
+    "port": 19002
+  },
+  "cache": {
+    "max_size": 200,
+    "ttl_seconds": 300
+  },
+  "scout": {
+    "last_updated": 1783432958.6383882,
+    "new_models_found": [
+      {
+        "id": "tencent/hy3:free",
+        "hours_ago": 24.7
+      },
+      {
+        "id": "tencent/hy3",
+        "hours_ago": 24.7
+      },
+      {
+        "id": "poolside/laguna-xs-2.1:free",
+        "hours_ago": 119.6
+      },
+      {
+        "id": "poolside/laguna-xs-2.1",
+        "hours_ago": 119.6
+      },
+      {
+        "id": "anthropic/claude-sonnet-5",
+        "hours_ago": 163.9
+      }
+    ]
+  }
+}

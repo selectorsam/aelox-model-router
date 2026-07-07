@@ -1,0 +1,175 @@
+# Model Router
+
+> Classify, route, fuse, and optimize — a multi-model proxy that learns which model is best for which query.
+
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+
+## Why?
+
+Running LLMs in production means choosing between **cost** and **quality**. Pick one model and you either burn money on Claude for every "what's 2+2" query, or suffer GPT-3.5 vibes on the hard stuff.
+
+Model Router solves this with a **bandit-optimized routing pipeline** that classifies intent, dispatches through fallback chains, runs parallel fusion, and learns from outcomes over time.
+
+## Quick Start
+
+```bash
+pip install -r requirements.txt
+
+# Set at least one API key
+export DEEPSEEK_API_KEY="sk-..."
+# or
+export OPENROUTER_API_KEY="sk-or-..."
+
+python server.py
+```
+
+That's it. Server starts on `http://127.0.0.1:19002`.
+
+## How It Works
+
+```
+                   ┌─────────────┐
+                   │  /chat POST  │
+                   └──────┬──────┘
+                          ▼
+                ┌─────────────────┐
+                │  IntentClassifier│  🧠 Hybrid: keyword pre-filter
+                │  (15 categories) │     + 1-NN embedding match
+                └────────┬────────┘
+                         ▼
+                ┌─────────────────┐
+                │  Decomposer     │  ✂️ Splits multi-part queries
+                │  (optional)     │     into sub-problems
+                └────────┬────────┘
+                         ▼
+                ┌─────────────────┐
+                │   ModelBandit   │  🎰 Thompson sampling
+                │  + Route Chain  │     with cost bonuses
+                └────────┬────────┘
+                         ▼
+            ┌────────────┼────────────┐
+            ▼            ▼            ▼
+        ┌────────┐  ┌────────┐  ┌────────┐
+        │ Model A │  │ Model B │  │ Model C │  🔀 Fusion modes:
+        │ (free)  │  │ (cheap) │  │ (best)  │     fallback / race / critical
+        └───┬────┘  └───┬────┘  └───┬────┘
+            └────────────┼───────────┘
+                         ▼
+               ┌──────────────────┐
+               │ QualityDiscriminator│  🏆 Re-ranks by relevance
+               + ConsensusReRanker   │     + inter-model consensus
+               └─────────┬──────────┘
+                         ▼
+               ┌──────────────────┐
+               │   /chat response │
+               └──────────────────┘
+```
+
+## API Endpoints
+
+| Endpoint | Method | Purpose |
+|----------|--------|---------|
+| `/chat` | POST | Route a message — full pipeline |
+| `/classify` | POST | Classify intent only (no model call) |
+| `/models` | GET | List available models with costs |
+| `/reload` | POST | Hot-reload `routes.json` without restart |
+| `/feedback` | POST | Submit 👍/👎 feedback to train the bandit |
+| `/bandit` | GET | View learned weights per category |
+| `/analytics` | GET | Request stats per category and model |
+| `/analytics/leaderboard` | GET | Which models are winning |
+| `/feedback/summary` | GET | Aggregated feedback stats |
+| `/config` | GET | Full current configuration |
+
+## Routing Configuration
+
+Edit `routes.json` to define model chains per category:
+
+```json
+{
+  "routes": {
+    "code": {
+      "chain": ["deepseek-flash", "deepseek-pro", "qwen-coder:free"],
+      "fusion": "race",
+      "cost_bonus": 0.3
+    },
+    "creative": {
+      "chain": ["deepseek-flash", "glm-5.2", "claude-sonnet"],
+      "fusion": "race",
+      "cost_bonus": 0.4
+    }
+  }
+}
+```
+
+After editing: `curl -X POST http://127.0.0.1:19002/reload`
+
+### Fusion Modes
+
+- **`fallback`** — Try A, if it fails try B, then C. Safe default.
+- **`race`** — Fire top 2 models in parallel, return fastest response. Best for speed.
+- **`critical`** — Fire top 2 in parallel, discriminator picks the best. Best for quality.
+- **`decomposed`** — Split multi-part query, route each sub-problem independently.
+
+### Cost Bonus
+
+The bandit has a `cost_bonus` (0.0–1.0) per route. Higher values make cheap models win more often. Set `0.0` for quality-first routes, `0.5` for budget routes.
+
+## Auto-Discovery (Scout)
+
+The included `scout.py` scrapes OpenRouter's model catalog and automatically adds:
+- **Free models** ($0/M tokens) — added to a `free-test` race chain
+- **Cheap models** (< $0.50/M) — added to a `cheap-test` chain
+- **New arrivals** — flagged in scout output for manual review
+
+The bandit explores new models via epsilon-greedy (15% exploration rate) and promotes winners.
+
+```bash
+python scout.py
+# Suggested cron: 0 6 * * * (cd /path/to/model-router && python scout.py)
+```
+
+## Architecture
+
+```
+model-router/
+├── server.py          # FastAPI server, 11 endpoints
+├── router.py          # Core routing: classify → decompose → bandit → fusion → discriminator
+├── classifier.py      # Hybrid keyword + 1-NN embedding classifier (15 intents)
+├── config.py          # JSON config loader with env-based API keys and hot-reload
+├── routes.json        # Route definitions, model costs, fusion modes
+├── providers/         # Provider wrappers (DeepSeek, OpenRouter, Anthropic)
+├── cache.py           # LRU + TTL response cache
+├── bandit.py          # Thompson-sampling bandit with epsilon-greedy + cost bonus
+├── discriminator.py   # Quality re-ranker (relevance + consensus + length)
+├── decomposer.py      # Multi-part query splitter
+├── analytics.py       # SQLite-backed per-request tracking
+├── scout.py           # OpenRouter model discoverer
+└── .env.example       # API key template
+```
+
+## Provider Support
+
+- **DeepSeek** — Native API (fastest, cheapest: ~$0.15/M)
+- **OpenRouter** — 300+ models, unified billing
+- **Anthropic** — Claude Sonnet for critical tasks
+- **Custom** — Add your own in `providers/__init__.py`
+
+API keys are loaded from environment variables (`DEEPSEEK_API_KEY`, `OPENROUTER_API_KEY`, etc.)
+
+## Learned Optimization
+
+The bandit tracks per-category performance using Thompson sampling. When you submit feedback:
+
+```
+POST /feedback
+{
+  "request_id": "chatcmpl-router-1234",
+  "score": 1      // 1 = 👍, 0 = 👎
+}
+```
+
+...the bandit updates its priors. Over time, cheap-but-good models rise to the top of each category, and expensive-underperformers drop. Analytics are persisted in SQLite (`data/analytics.db`).
+
+## License
+
+MIT

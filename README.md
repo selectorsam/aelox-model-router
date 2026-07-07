@@ -1,6 +1,8 @@
-# Model Router
+# Aelox Model Router
 
 > Classify, route, fuse, and optimize — a multi-model proxy that learns which model is best for which query.
+
+Built by [Aelox Holdings LLC](https://github.com/AeloxCom).
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 

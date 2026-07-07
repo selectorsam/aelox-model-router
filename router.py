@@ -1,4 +1,5 @@
-"""Router engine — classifier + parallel fusion + fallback chains + analytics."""
+"""Router engine — classifier + parallel fusion + fallback chains + analytics.
+Part of Aelox Model Router."""
 
 import asyncio
 import time

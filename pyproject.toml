@@ -1,7 +1,7 @@
 [project]
 name = "model-router"
 version = "0.1.0"
-description = "Multi-model routing proxy with bandit optimization, auto-discovery, and parallel fusion"
+description = "Aelox Model Router — multi-model routing proxy with bandit optimization, auto-discovery, and parallel fusion"
 readme = "README.md"
 requires-python = ">=3.10"
 license = {text = "MIT"}

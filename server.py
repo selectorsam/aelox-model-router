@@ -1,4 +1,4 @@
-"""Model Router — FastAPI server
+"""Aelox Model Router — FastAPI server
 Listens on 127.0.0.1:19002. Classifies + routes + caches + hot-reloads.
 Edit routes.json → POST /reload → zero-downtime config swap.
 """
@@ -102,7 +102,7 @@ class StatsResponse(BaseModel):
 @app.get("/")
 async def root():
     return {
-        "service": "Model Router",
+        "service": "Aelox Model Router",
         "version": "0.1.0",
         "status": "running",
         "how_to_use": {

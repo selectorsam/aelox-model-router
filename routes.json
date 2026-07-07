@@ -1,4 +1,5 @@
 {
+  "__comment": "Aelox Hermes Model Router — edit this file, POST /reload to apply",
   "models": {
     "deepseek-flash": {
       "provider": "deepseek",
@@ -112,27 +113,27 @@
   "routes": {
     "code": {
       "chain": ["deepseek-flash", "deepseek-pro", "glm-5.1", "nemotron-super"],
-      "fusion": "race",
+      "fusion": "fallback",
       "cost_bonus": 0.3,
-      "reason": "DeepSeek Flash primary, free models as fallback"
+      "reason": "DeepSeek Flash primary, sequential fallback through DeepSeek Pro → free models"
     },
     "critical": {
       "chain": ["deepseek-pro", "deepseek-flash", "nemotron-super", "glm-5.2"],
-      "fusion": "critical",
+      "fusion": "fallback",
       "cost_bonus": 0.2,
-      "reason": "DeepSeek Pro for importance, multimodal discriminator picks best"
+      "reason": "DeepSeek Pro primary, sequential fallback chain"
     },
     "creative": {
       "chain": ["deepseek-flash", "deepseek-pro", "glm-5.2", "glm-5-turbo"],
-      "fusion": "race",
+      "fusion": "fallback",
       "cost_bonus": 0.4,
-      "reason": "DeepSeek Flash primary with race-mode speed"
+      "reason": "DeepSeek Flash primary, sequential fallback chain"
     },
     "research": {
       "chain": ["deepseek-flash", "deepseek-pro", "nemotron-super", "glm-5.2", "glm-5-turbo"],
-      "fusion": "race",
+      "fusion": "fallback",
       "cost_bonus": 0.3,
-      "reason": "DeepSeek Flash for research, free models as fallback"
+      "reason": "DeepSeek Flash primary, sequential fallback chain"
     },
     "quick": {
       "chain": ["deepseek-flash"],
@@ -148,9 +149,9 @@
     },
     "general": {
       "chain": ["deepseek-flash", "deepseek-pro", "nemotron-super", "glm-5.2", "glm-5-turbo"],
-      "fusion": "race",
+      "fusion": "fallback",
       "cost_bonus": 0.4,
-      "reason": "General purpose — cost-efficient defaults with free fallbacks"
+      "reason": "DeepSeek Flash primary, sequential fallback chain"
     },
     "vision": {
       "chain": ["deepseek-flash"],

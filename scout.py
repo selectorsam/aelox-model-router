@@ -101,22 +101,59 @@ def build_free_pool(free_models, seen_ids):
     return [{"id": m["id"], "ctx": m["ctx"], "name": m["name"]} for m in pool]
 
 
+def _make_safe_key(raw_id: str) -> str:
+    """Convert an OpenRouter model ID (e.g. 'tencent/hy3:free') into a safe config key (e.g. 'tencent-hy3')."""
+    key = raw_id.split(":")[0]  # strip :free suffix
+    key = key.replace("/", "-").replace(".", "-").lower()
+    # Ensure it starts with a letter
+    if not key[0].isalpha():
+        key = "m-" + key
+    return key
+
+
 def update_routes(free_pool, cheap_list, new_arrivals):
     """Update routes.json with the free pool and cheap model options."""
     with open(ROUTES_FILE) as f:
         config = json.load(f)
 
+    # Ensure models dict exists
+    if "models" not in config:
+        config["models"] = {}
+
+    # Generate config keys for discovered models and add to models dict
+    def ensure_model_entry(raw_id: str, input_cost: float, ctx: int = 0):
+        safe_key = _make_safe_key(raw_id)
+        if safe_key not in config["models"]:
+            config["models"][safe_key] = {
+                "provider": "openrouter",
+                "model": raw_id,
+                "cost_per_1k": max(0.0, input_cost / 1000),  # per-token to per-1K
+                "description": f"Auto-discovered — ${input_cost:.4f}/M input, ctx={ctx:,}",
+            }
+        return safe_key
+
+    # Build free-test chain with proper config keys
+    free_chain = []
+    for m in free_pool:
+        safe_key = ensure_model_entry(m["id"], 0.0, m.get("ctx", 0))
+        free_chain.append(safe_key)
+
     # Update the free-test route
     config["routes"]["free-test"] = {
-        "chain": [m["id"] for m in free_pool],
+        "chain": free_chain,
         "fusion": "race",
         "reason": f"Auto-discovered free models ({len(free_pool)} active). Bandit tests & promotes."
     }
 
-    # Add cheap_model references to quick route
+    # Build cheap-test chain with proper config keys
     if cheap_list:
+        cheap_chain = []
+        for m in cheap_list[:3]:
+            input_cost = m.get("input_cost", 0.1)
+            safe_key = ensure_model_entry(m["id"], input_cost, m.get("ctx", 0))
+            cheap_chain.append(safe_key)
         config["routes"]["cheap-test"] = {
-            "chain": [m["id"] for m in cheap_list[:3]],
+            "chain": cheap_chain,
             "fusion": "race",
             "reason": "Auto-discovered cheap models under $0.50/M"
         }

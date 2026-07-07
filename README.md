@@ -132,7 +132,7 @@ python scout.py
 
 ```
 model-router/
-├── server.py          # FastAPI server, 11 endpoints
+├── server.py          # FastAPI server, 13+ endpoints
 ├── router.py          # Core routing: classify → decompose → bandit → fusion → discriminator
 ├── classifier.py      # Hybrid keyword + 1-NN embedding classifier (15 intents)
 ├── config.py          # JSON config loader with env-based API keys and hot-reload

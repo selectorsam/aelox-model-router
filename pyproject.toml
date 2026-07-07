@@ -33,8 +33,9 @@ dependencies = [
 requires = ["setuptools>=68.0"]
 build-backend = "setuptools.build_meta"
 
-[tool.setuptools.packages.find]
-include = ["model_router*"]
-
-[tool.setuptools.package-data]
-model_router = ["routes.json"]
+[tool.setuptools]
+py-modules = [
+    "server", "router", "classifier", "config",
+    "cache", "discriminator", "decomposer",
+    "bandit", "analytics", "scout"
+]

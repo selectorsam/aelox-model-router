@@ -68,22 +68,27 @@ class RouterEngine:
                 last_user_msg = m["content"]
                 break
 
+        # Classify
+        if force_category and force_category in ROUTES:
+            category = force_category
+            confidence = 1.0
+        else:
+            category, confidence = self.classifier.classify(last_user_msg)
+
         # ── Decomposition: split complex queries into sub-problems ──
         sub_queries = decompose(last_user_msg)
         use_decomposition = len(sub_queries) > 1
 
         if use_decomposition:
-            self.stats["fusion_used"] += 1  # reuse counter, multiple model calls
+            self.stats["fusion_used"] += 1
             # Route each sub-query independently
             sub_results = []
             for sub_q in sub_queries:
                 sub_messages = messages.copy()
                 sub_messages.append({"role": "user", "content": sub_q})
-                # Recurse — each sub-query routes independently
                 sub_result = await self.route(sub_messages, force_category)
                 sub_results.append(sub_result)
 
-            # Merge results
             merged_response = "\n\n---\n\n".join(
                 f"**{r.get('category','general')}:** {r['response']}"
                 for r in sub_results
@@ -105,13 +110,6 @@ class RouterEngine:
                 fusion_mode="decomposed", latency_ms=latency_ms,
                 confidence=confidence, query=last_user_msg)
             return result
-
-        # Classify
-        if force_category and force_category in ROUTES:
-            category = force_category
-            confidence = 1.0
-        else:
-            category, confidence = self.classifier.classify(last_user_msg)
 
         route_config = ROUTES.get(category, ROUTES["general"])
         chain = route_config["chain"]

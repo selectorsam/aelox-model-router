@@ -3,6 +3,7 @@ Listens on 127.0.0.1:19002. Classifies + routes + caches + hot-reloads.
 Edit routes.json → POST /reload → zero-downtime config swap.
 """
 
+import json
 import os
 import sys
 import time
@@ -63,7 +64,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(
     title="Aelox Model Router",
-    version="0.1.0-sandbox",
+    version="0.1.0",
     lifespan=lifespan,
 )
 
@@ -101,9 +102,9 @@ class StatsResponse(BaseModel):
 @app.get("/")
 async def root():
     return {
-        "service": "Aelox Model Router",
-        "version": "0.1.0-sandbox",
-        "status": "sandbox — not wired to OpenClaw",
+        "service": "Model Router",
+        "version": "0.1.0",
+        "status": "running",
         "how_to_use": {
             "edit_routes": "Edit routes.json → POST /reload to apply",
             "add_model": "Add entry to routes.json 'models'",
@@ -113,11 +114,17 @@ async def root():
         "endpoints": {
             "GET  /": "This page",
             "POST /chat": "Route a message through classifier + model chain",
+            "POST /v1/chat/completions": "OpenAI-compatible endpoint",
             "POST /classify": "Just classify, don't call a model",
             "POST /reload": "Hot-reload routes.json (no restart needed)",
             "POST /cache/clear": "Clear response cache",
             "GET  /stats": "Routing statistics",
-            "GET  /config": "Show current config"
+            "GET  /config": "Show current config",
+            "GET  /analytics": "Analytics summary",
+            "GET  /analytics/leaderboard": "Model performance rankings",
+            "GET  /bandit": "Bandit learned weights",
+            "POST /feedback": "Submit thumbs-up/down feedback",
+            "GET  /v1/models": "OpenAI-compatible model list"
         }
     }
 
@@ -168,7 +175,6 @@ async def openai_chat(request: OpenAIRequest):
     if not request.messages:
         raise HTTPException(400, "No messages provided")
 
-    import json as _json
     print(f"[OPENAI REQUEST] model={request.model} stream={request.stream} temp={request.temperature} max_tokens={request.max_tokens}")
     print(f"[OPENAI REQUEST] messages_count={len(request.messages)}")
     for i, m in enumerate(request.messages):

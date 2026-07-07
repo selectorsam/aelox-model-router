@@ -27,11 +27,8 @@ class ModelBandit:
         self._data: dict[str, dict[str, dict]] = {}  # category -> model -> {alpha, beta, avg_lat, n}
         self._load()
 
-    def _path(self) -> str:
-        return str(BANDIT_FILE)
-
     def _load(self):
-        path = self._path()
+        path = str(BANDIT_FILE)
         if Path(path).exists():
             with open(path) as f:
                 self._data = json.load(f)
@@ -41,8 +38,8 @@ class ModelBandit:
             print("[BANDIT] No existing weights — starting fresh")
 
     def _save(self):
-        Path(self._path()).parent.mkdir(parents=True, exist_ok=True)
-        with open(self._path(), "w") as f:
+        BANDIT_FILE.parent.mkdir(parents=True, exist_ok=True)
+        with open(BANDIT_FILE, "w") as f:
             json.dump(self._data, f, indent=2)
 
     def record(self, category: str, model_id: str, success: bool,

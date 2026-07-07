@@ -95,7 +95,7 @@ CATEGORY_EXEMPLARS = {
     ],
     "research": [
         "search the web for the best affiliate programs",
-        "look up information about luxury watch brands",
+        "look up information about vintage cameras",
         "what are the latest trends in AI music",
         "compare these two credit cards",
         "find pricing data on used watches",

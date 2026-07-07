@@ -101,7 +101,7 @@ CATEGORY_EXEMPLARS = {
         "find pricing data on used rolex watches",
         "research this company for me",
         "what's the current price of bitcoin",
-        "how does openclaw compare to other agents",
+        "how does tool A compare to tool B",
         "find me a list of top rated hotels in denver",
     ],
     "quick": [

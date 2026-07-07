@@ -141,7 +141,7 @@ async def chat(request: ChatRequest):
     return ChatResponse(**result)
 
 
-# ── OpenAI-compatible endpoint (for OpenClaw integration) ──
+# ── OpenAI-compatible endpoint (drop-in replacement for any OpenAI client) ──
 
 class OpenAIRequest(BaseModel):
     model: str = "model-router"
@@ -208,7 +208,7 @@ async def openai_chat(request: OpenAIRequest):
     )
 
 
-# ── OpenAI-compatible model list (for OpenClaw model discovery) ──
+# ── OpenAI-compatible model list (for client auto-discovery) ──
 
 class OpenAIModel(BaseModel):
     id: str

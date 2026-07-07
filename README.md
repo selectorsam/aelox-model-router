@@ -4,7 +4,7 @@
 
 Built by [Aelox Holdings LLC](https://github.com/AeloxCom).
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE) &nbsp; [中文文档](README.zh.md)
 
 ## Why?
 

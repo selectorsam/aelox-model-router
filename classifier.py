@@ -98,11 +98,11 @@ CATEGORY_EXEMPLARS = {
         "look up information about luxury watch brands",
         "what are the latest trends in AI music",
         "compare these two credit cards",
-        "find pricing data on used rolex watches",
+        "find pricing data on used watches",
         "research this company for me",
         "what's the current price of bitcoin",
         "how does tool A compare to tool B",
-        "find me a list of top rated hotels in denver",
+        "find me a list of top rated hotels in chicago",
     ],
     "quick": [
         "hello",

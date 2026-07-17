@@ -12,6 +12,35 @@ Running LLMs in production means choosing between **cost** and **quality**. Pick
 
 Model Router solves this with a **bandit-optimized routing pipeline** that classifies intent, dispatches through fallback chains, runs parallel fusion, and learns from outcomes over time.
 
+## System Requirements
+
+| Requirement | Minimum | Recommended |
+|------------|---------|-------------|
+| **Python** | 3.11+ | 3.11+ |
+| **RAM** | 256 MB idle | 512 MB (concurrent requests) |
+| **Storage** | 100 MB | 500 MB (analytics history) |
+| **Network** | Outbound internet to API providers | Low-latency (<100ms to API endpoints) |
+| **OS** | Linux, macOS, Windows | Linux (Ubuntu 22.04+) |
+
+**Python dependencies** (from `requirements.txt`):
+```
+fastapi>=0.100.0
+uvicorn[standard]>=0.22.0
+pydantic>=2.0.0
+httpx>=0.24.0
+numpy>=1.24.0
+```
+
+**API keys** — at least one of these is required:
+- DeepSeek API key (for deepseek-flash/deepseek-pro) — fastest, ~$0.15/M tokens
+- OpenRouter API key (for 300+ free/paid models)
+- Gemini API key (for free tier, ~200 req/day limit with multi-key rotation)
+- Anthropic API key (for Claude)
+
+Keys load from environment variables or backup key files. See `start-service.py`.
+
+**Disk usage grows over time** — SQLite analytics (`data/analytics.db`) logs every request. Prune via the `/analytics` endpoint.
+
 ## Quick Start
 
 ```bash
